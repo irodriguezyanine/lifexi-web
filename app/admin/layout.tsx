@@ -9,7 +9,17 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <Suspense fallback={<div className="adm"><p className="adm-load">Cargando</p></div>}>
+    <Suspense
+      fallback={
+        <div className="adm">
+          <div className="adm-skel" aria-busy="true">
+            <div className="adm-skel-line lg" />
+            <div className="adm-skel-card" />
+            <div className="adm-skel-card" />
+          </div>
+        </div>
+      }
+    >
       <AdminShell>{children}</AdminShell>
     </Suspense>
   );

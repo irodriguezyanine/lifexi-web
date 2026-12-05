@@ -328,7 +328,39 @@
   .md-event {
     grid-template-columns: 1fr;
   }
-  .md-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    position: sticky;
+    top: calc(3.35rem + env(safe-area-inset-top, 0px));
+    z-index: 18;
+    background: rgba(11, 17, 14, 0.94);
+    backdrop-filter: blur(10px);
+    padding: 0.35rem 0;
+  }
+  .md-tabs button {
+    min-height: 2.75rem;
+    font-size: 0.86rem;
+  }
   .md-dial { width: 100%; }
   .md-side strong { font-size: 1.05rem; }
+  .md-pager {
+    bottom: calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.45rem;
+  }
+  .md-pager .adm-btn,
+  .md-pager button {
+    min-height: 2.75rem;
+    flex: 1;
+  }
+  .md-squad label {
+    min-height: 2.75rem;
+    padding: 0.55rem 0.65rem;
+  }
+  .md input,
+  .md select,
+  .md textarea {
+    font-size: 16px;
+    min-height: 2.75rem;
+  }
 }

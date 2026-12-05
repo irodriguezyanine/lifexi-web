@@ -317,15 +317,31 @@
   .tm-list {
     position: relative;
     top: 0;
-    max-height: 18rem;
+    max-height: min(40vh, 18rem);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tm-list button,
+  .tm-row {
+    min-height: 2.75rem;
   }
 
   .tm-actions {
     justify-content: stretch;
+    position: sticky;
+    bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   .tm-actions .adm-btn {
     width: 100%;
+    min-height: 2.75rem;
+  }
+
+  .tm input,
+  .tm select,
+  .tm textarea {
+    font-size: 16px;
+    min-height: 2.75rem;
   }
 }
 

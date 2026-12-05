@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { listDirectory } from "@/app/admin/actions";
 import { PlayerDossierModal } from "@/components/admin/player-dossier";
 import { TeamDossierModal } from "@/components/admin/team-dossier";
@@ -26,6 +26,30 @@ type Directory = Record<string, unknown> & {
   stats: Record<string, unknown>[];
   standings: Record<string, unknown>[];
 };
+
+const CACHE_KEY = "lifexi_admin_directory_v1";
+const CACHE_MS = 60_000;
+
+function readCache(): Directory | null {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { at: number; data: Directory };
+    if (!parsed?.data || typeof parsed.at !== "number") return null;
+    if (Date.now() - parsed.at > CACHE_MS * 10) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(data: Directory) {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+  } catch {
+    /* quota */
+  }
+}
 
 const Ctx = createContext<{
   data: Directory | null;
@@ -76,23 +100,48 @@ export function AdminStore({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [peek, setPeek] = useState<{ id: number; listIds: number[] } | null>(null);
   const [teamPeek, setTeamPeek] = useState<{ id: number; listIds: number[] } | null>(null);
+  const hasDataRef = useRef(false);
+
+  useEffect(() => {
+    hasDataRef.current = Boolean(data);
+  }, [data]);
 
   const reload = useCallback(async () => {
-    setLoading(true);
+    if (!hasDataRef.current) setLoading(true);
     const res = await listDirectory();
     if (!res.ok) {
       setError(res.error);
-      setData(null);
+      if (!hasDataRef.current) setData(null);
     } else {
       setError(null);
-      setData(res.data as Directory);
+      const next = res.data as Directory;
+      setData(next);
+      writeCache(next);
     }
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    const cached = readCache();
+    if (cached) {
+      setData(cached);
+      setLoading(false);
+    }
+    void (async () => {
+      if (!cached) setLoading(true);
+      const res = await listDirectory();
+      if (!res.ok) {
+        setError(res.error);
+        if (!cached) setData(null);
+      } else {
+        setError(null);
+        const next = res.data as Directory;
+        setData(next);
+        writeCache(next);
+      }
+      setLoading(false);
+    })();
+  }, []);
 
   const openPlayer = useCallback(
     (id: number, listIds?: number[]) => {

@@ -374,9 +374,22 @@
   }
   .sn-row {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 2.75rem;
   }
   .sn-meta {
     justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .sn input,
+  .sn select,
+  .sn textarea {
+    font-size: 16px;
+    min-height: 2.75rem;
+  }
+  .sn-actions .adm-btn,
+  .sn .adm-btn {
+    min-height: 2.75rem;
   }
 }
 
