@@ -174,7 +174,7 @@ export function SanctionsDesk() {
   const contents = (data?.content ?? []) as { id: number; slug: string; title: string | null; body: string | null; is_visible: boolean }[];
   const noteRow = contents.find((c) => c.slug === "sanctions_note");
 
-  if (loading) return <p className="adm-load">Cargando sanciones…</p>;
+  if (loading && !data) return <div className="adm-skel" aria-busy="true"><div className="adm-skel-line lg" /><div className="adm-skel-card" /><div className="adm-skel-card" /></div>;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
 
   const thisSunday = active.filter((v) => v.servingToday || (cal.next && v.window.includes(cal.next.number))).length;

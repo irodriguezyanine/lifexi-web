@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { AdminBack } from "@/components/admin/back";
 import { AdminStore } from "@/components/admin/store";
 import {
@@ -9,9 +10,11 @@ import {
   IconBook,
   IconCal,
   IconCard,
+  IconClose,
   IconCog,
   IconHome,
   IconImage,
+  IconMenu,
   IconPeople,
   IconShield,
   IconSite,
@@ -52,27 +55,130 @@ const GROUPS = [
   },
 ];
 
+const MOBILE_MQ = "(max-width: 900px)";
+
 function current(pathname: string, href: string) {
   if (href === "/admin") return pathname === "/admin";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function pageTitle(pathname: string) {
+  for (const group of GROUPS) {
+    for (const item of group.items) {
+      if (current(pathname, item.href)) return item.label;
+    }
+  }
+  if (pathname.startsWith("/admin/partidos/")) return "Partido";
+  return "Admin";
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const menuId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MQ);
+    const sync = () => {
+      setMobile(mq.matches);
+      if (!mq.matches) setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open || !mobile) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const first = drawerRef.current?.querySelector<HTMLElement>("a, button");
+    first?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      toggleRef.current?.focus();
+    };
+  }, [open, mobile]);
+
+  const drawerHidden = mobile && !open;
 
   return (
-    <div className="adm">
+    <div className={`adm${open && mobile ? " adm-nav-open" : ""}`}>
+      <header className="adm-mobile-bar">
+        <button
+          ref={toggleRef}
+          type="button"
+          className="adm-menu-btn"
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          title={open ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <IconClose /> : <IconMenu />}
+        </button>
+        <div className="adm-mobile-brand">
+          <img src="/img/logo-lifexi.png" alt="" width={32} height={32} />
+          <div>
+            <strong>LIFEXI</strong>
+            <span>{pageTitle(pathname)}</span>
+          </div>
+        </div>
+        <form action="/admin/logout?to=public" method="post" className="adm-mobile-site">
+          <button className="adm-iconbtn" type="submit" title="Sitio" aria-label="Sitio">
+            <IconSite />
+          </button>
+        </form>
+      </header>
+
+      <button
+        type="button"
+        className="adm-scrim"
+        aria-label="Cerrar menú"
+        tabIndex={open && mobile ? 0 : -1}
+        onClick={() => setOpen(false)}
+      />
+
       <div className="adm-shell">
-        <aside className="adm-side">
-          <form action="/admin/logout?to=public" method="post">
-            <button className="adm-brand" type="submit" title="Sitio" aria-label="Sitio">
-              <img src="/img/logo-lifexi.png" alt="" width={42} height={42} />
-              <span>
-                <strong>LIFEXI</strong>
-                <span>Match Center</span>
-              </span>
+        <aside
+          ref={drawerRef}
+          id={menuId}
+          className="adm-side"
+          aria-hidden={drawerHidden || undefined}
+          {...(drawerHidden ? { inert: true } : {})}
+        >
+          <div className="adm-side-head">
+            <form action="/admin/logout?to=public" method="post">
+              <button className="adm-brand" type="submit" title="Sitio" aria-label="Sitio">
+                <img src="/img/logo-lifexi.png" alt="" width={42} height={42} />
+                <span>
+                  <strong>LIFEXI</strong>
+                  <span>Match Center</span>
+                </span>
+              </button>
+            </form>
+            <button
+              type="button"
+              className="adm-drawer-close"
+              title="Cerrar"
+              aria-label="Cerrar"
+              onClick={() => setOpen(false)}
+            >
+              <IconClose />
             </button>
-          </form>
+          </div>
           {GROUPS.map((group) => (
             <nav key={group.label} className="adm-nav" aria-label={group.label}>
               <p className="adm-k">{group.label}</p>
@@ -83,6 +189,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     aria-current={current(pathname, item.href) ? "page" : undefined}
+                    onClick={() => setOpen(false)}
                   >
                     <Icon />
                     {item.label}

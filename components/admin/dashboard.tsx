@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AdminSkeleton } from "@/components/admin/skeleton";
 import { bindRow, useAdminData } from "@/components/admin/store";
 
 function statusOf(row: Record<string, unknown>) {
@@ -11,7 +12,7 @@ function statusOf(row: Record<string, unknown>) {
 export function Dashboard() {
   const { data, loading, error, openTeam } = useAdminData();
   const router = useRouter();
-  if (loading) return <p className="adm-load">Cargando escritorio…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
 
   const calendar = data.calendar as {

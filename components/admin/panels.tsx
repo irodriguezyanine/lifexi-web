@@ -16,6 +16,7 @@ import { ChampionCreateDialog, ChampionDossierModal } from "@/components/admin/c
 import { PlayerCreateDialog, PlayerDossierModal } from "@/components/admin/player-dossier";
 import { IconPlus } from "@/components/admin/icons";
 import { TeamDossierModal } from "@/components/admin/team-dossier";
+import { AdminSkeleton } from "@/components/admin/skeleton";
 import { bindPlayerRow, bindRow, useAdminData } from "@/components/admin/store";
 import { kindLabel } from "@/lib/admin/champion-fotos";
 import type { ChampionKind, ChampionTeamOpt, TeamRow } from "@/lib/admin/types";
@@ -32,7 +33,7 @@ export function MatchesPanel() {
   const fecha = params.get("fecha");
   const [q, setQ] = useState("");
   const [st, setSt] = useState("all");
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = (data.calendar as {
     match_id: number;
@@ -112,7 +113,7 @@ export function DatesPanel() {
   const [home, setHome] = useState("");
   const [away, setAway] = useState("");
   const [mdId, setMdId] = useState("");
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const days = data.matchdays;
   const teams = data.teams;
@@ -293,7 +294,7 @@ export function TeamsPanel() {
   const [openTeam, setOpenTeam] = useState<number | null>(null);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
 
   const logos = new Map(
@@ -536,7 +537,7 @@ export function PlayersPanel() {
     setOpenId(null);
     router.replace("/admin/jugadores", { scroll: false });
   }
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const stats = data.stats as {
     player_id: number;
@@ -645,7 +646,7 @@ export function PlayersPanel() {
 
 export function ScorersPanel() {
   const { data, loading, error, openPlayer } = useAdminData();
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const stats = [...(data.stats as { player_id: number; full_name: string; team_name: string; goals: number; yellows: number; reds: number; motm: number; matches_played: number }[])]
     .filter((s) => s.goals > 0)
@@ -692,7 +693,7 @@ function standingTeamId(
 
 export function TablePanel() {
   const { data, loading, error, openTeam } = useAdminData();
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = data.standings as {
     pos: number;
@@ -762,7 +763,7 @@ export function TablePanel() {
 
 export function FairPlayPanel() {
   const { data, loading, error, openTeam } = useAdminData();
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = [
     ...(data.standings as { team_id?: number; team_name: string; ta: number; tr: number; fp: number }[]),
@@ -816,7 +817,7 @@ export function ChampionsPanel() {
       if (res.ok && (res.data?.inserted ?? 0) > 0) void reload();
     });
   }, [reload]);
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = data.tournaments as {
     id: number;
@@ -925,7 +926,7 @@ export function ChampionsPanel() {
 export function HistoryPanel() {
   const { data, loading, error, reload } = useAdminData();
   const [pending, start] = useTransition();
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = data.history as { id: number; body: string; is_lead: boolean; sort_order: number }[];
   return (
@@ -994,7 +995,7 @@ const HOME_META: Record<string, { grupo: (typeof HOME_GRUPOS)[number]; etiqueta:
 export function HomePanel() {
   const { data, loading, error, reload } = useAdminData();
   const [pending, start] = useTransition();
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = (data.content as { id: number; slug: string; area: string; title: string | null; body: string | null; is_visible: boolean }[]).filter(
     (r) => !HOME_OCULTOS.has(r.slug),
@@ -1076,7 +1077,7 @@ export function MediaPanel() {
     () => Array.from(new Set(((data?.media as { kind: string }[] | undefined) ?? []).map((m) => m.kind))),
     [data],
   );
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data) return <p className="adm-alert">{error ?? "Sin datos"}</p>;
   const rows = (data.media as { id: number; kind: string; object_path: string; caption: string | null; width: number | null; height: number | null }[]).filter(
     (m) => kind === "all" || m.kind === kind,
@@ -1129,7 +1130,7 @@ export function MediaPanel() {
 export function SettingsPanel() {
   const { data, loading, error, reload } = useAdminData();
   const [pending, start] = useTransition();
-  if (loading) return <p className="adm-load">Cargando…</p>;
+  if (loading && !data) return <AdminSkeleton />;
   if (error || !data?.season) return <p className="adm-alert">{error ?? "Sin temporada"}</p>;
   const s = data.season as {
     id: number;
@@ -1197,8 +1198,9 @@ function Header({ title, note }: { title: string; note: string }) {
     <div className="adm-top">
       <div>
         <h1>{title}</h1>
-        <p>{note}</p>
+        <p className="adm-note">{note}</p>
       </div>
     </div>
   );
 }
+
