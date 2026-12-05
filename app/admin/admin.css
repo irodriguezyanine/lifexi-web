@@ -827,6 +827,15 @@
     margin: 0.7rem 0.45rem 0.25rem;
   }
 
+  .adm-side-foot {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    padding-bottom: 0.15rem;
+    background: linear-gradient(180deg, transparent, rgba(11, 17, 14, 0.98) 28%);
+  }
+
   .adm-side-foot .adm-btn {
     min-height: 2.75rem;
   }
@@ -839,9 +848,14 @@
   }
 
   .adm-backbar {
-    margin: -0.75rem -0.85rem 0.65rem;
-    padding: 0.35rem 0.55rem;
+    width: 100vw;
+    max-width: 100vw;
+    margin: -0.75rem 0 0.65rem;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    padding: 0.35rem max(0.55rem, env(safe-area-inset-right, 0px)) 0.35rem max(0.55rem, env(safe-area-inset-left, 0px));
     top: calc(var(--adm-mobile-bar-h) + env(safe-area-inset-top, 0px));
+    box-sizing: border-box;
   }
 
   .adm-back {
